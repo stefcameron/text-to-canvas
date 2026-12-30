@@ -139,4 +139,4 @@ Releases are manual and done by the maintainer, following [PUBLISHING.md](PUBLIS
 - **`npm start` rewrites the typings in `src/docs/`** with different formatting. Run `npm run docs` afterward to fix that, and commit them only if their content really changed, such as when the demo uses a new Element Plus component.
 - **Web fonts in the demo:** Roboto, Inter, and Montserrat are downloaded when first used, and the canvas doesn't redraw once they arrive. After choosing one, change another setting before judging the result.
 - **The Node demo looks different from a browser:** `canvas` lacks the `fontBoundingBox*` metrics, so words on a line can be slightly misaligned. Judge rendering in the demo app instead.
-- **`canvas` is an optional dependency,** so `npm ci` succeeds even if it fails to install, and only `demo:node` breaks. See [Compilation of canvas package](README.md#compilation-of-canvas-package).
+- **`canvas` is an optional dependency,** so `npm ci` succeeds even if it fails to install. Linting, `npm test`, and `demo:node` then fail, because the Node demo imports it. See [Compilation of canvas package](README.md#compilation-of-canvas-package).
