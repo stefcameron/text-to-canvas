@@ -243,4 +243,58 @@ describe('getTextFormat', () => {
       expect(result.strikethrough.thickness).toBe(4);
     });
   });
+
+  describe.each(['underline', 'strikethrough'] as const)(
+    'overriding %s from a base format',
+    (prop) => {
+      const disabledBases = [
+        ['not specified', getTextFormat({ fontSize: 48, fontColor: 'red' })],
+        ['false', { fontSize: 48, fontColor: 'red', [prop]: false }],
+        [
+          'zero thickness',
+          { fontSize: 48, fontColor: 'red', [prop]: { thickness: 0 } },
+        ],
+      ] as const;
+
+      it.each(disabledBases)(
+        'should enable it with defaults given an object when base is %s',
+        (_, base) => {
+          expect(getTextFormat({ [prop]: { offset: 1 } }, base)[prop]).toEqual({
+            color: 'red',
+            thickness: 2,
+            offset: 1,
+          });
+          expect(
+            getTextFormat({ [prop]: { color: 'blue' } }, base)[prop]
+          ).toEqual({ color: 'blue', thickness: 2, offset: 0 });
+        }
+      );
+
+      it('should inherit unspecified properties when base is enabled', () => {
+        const base = getTextFormat({
+          [prop]: { color: 'green', thickness: 5, offset: 3 },
+        });
+        expect(getTextFormat({ [prop]: { offset: 1 } }, base)[prop]).toEqual({
+          color: 'green',
+          thickness: 5,
+          offset: 1,
+        });
+      });
+
+      it('should remain disabled when explicitly turned off', () => {
+        const enabled = getTextFormat({ [prop]: true });
+        const disabled = getTextFormat({});
+        [enabled, disabled].forEach((base) => {
+          expect(getTextFormat({ [prop]: false }, base)[prop].thickness).toBe(
+            0
+          );
+          expect(
+            getTextFormat({ [prop]: { color: 'red', thickness: 0 } }, base)[
+              prop
+            ].thickness
+          ).toBe(0);
+        });
+      });
+    }
+  );
 });

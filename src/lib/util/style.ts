@@ -40,19 +40,6 @@ const _formatMerge = (
     },
   };
 
-  const targetSpecified = {
-    underline: {
-      color: false,
-      offset: false,
-      thickness: false,
-    },
-    strikethrough: {
-      color: false,
-      offset: false,
-      thickness: false,
-    },
-  };
-
   sources.forEach((source) => {
     if (source && typeof source === 'object' && !Array.isArray(source)) {
       Object.entries(source).forEach(([sourceKey, sourceValue]) => {
@@ -66,14 +53,9 @@ const _formatMerge = (
                 // NOTE: using NaN as TBD once we know font size/family
                 target[sourceKey].thickness = NaN;
                 target[sourceKey].offset = NaN;
-
-                targetSpecified[sourceKey].color = true;
-                targetSpecified[sourceKey].thickness = true;
-                targetSpecified[sourceKey].offset = true;
               } else {
                 // explicitly set thickness to 0 since the style is disabled
                 target[sourceKey].thickness = 0;
-                targetSpecified[sourceKey].thickness = true;
               }
             } else if (
               sourceValue &&
@@ -84,51 +66,22 @@ const _formatMerge = (
                 RequiredTextFormat[typeof sourceKey]
               >;
 
-              // get a list of keys that don't have `undefined` values (considering `undefined`
-              //  values the equivalent of the absence of the key)
-              const underStrikeSourceKeys = (
-                Object.keys(
-                  underStrikeSource
-                ) as (keyof RequiredTextFormat['underline'])[]
-              ).filter((k) => underStrikeSource[k] !== undefined);
-
-              // apply all non-undefined values to the target
-              underStrikeSourceKeys.forEach((k) => {
-                (target[sourceKey] as Record<string, unknown>)[k] =
-                  underStrikeSource[k];
-                targetSpecified[sourceKey][k] = true;
-              });
-
-              if (
-                !underStrikeSourceKeys.includes('color') &&
-                !targetSpecified[sourceKey].color
-              ) {
-                // since source specified an object (which enables underline) but did not
-                //  specify a color, set it to empty string so we know we need to set it to the
-                //  general font color once we're done
+              // an object enables the style, so if it's disabled so far (the initial state, or
+              //  because of an earlier source), start with all defaults as TBD, same as `true`;
+              //  otherwise, keep what earlier sources specified
+              if (target[sourceKey].thickness <= 0) {
                 target[sourceKey].color = '';
-                targetSpecified[sourceKey].color = true;
-              }
-              if (
-                !underStrikeSourceKeys.includes('thickness') &&
-                !targetSpecified[sourceKey].thickness
-              ) {
-                // since source specified an object (which enables underline) but did not
-                //  specify a thickness, set it to NaN so we know we need to set it to the
-                //  relative thickness once we're done
                 target[sourceKey].thickness = NaN;
-                targetSpecified[sourceKey].thickness = true;
-              }
-              if (
-                !underStrikeSourceKeys.includes('offset') &&
-                !targetSpecified[sourceKey].offset
-              ) {
-                // since source specified an object (which enables underline) but did not
-                //  specify a offset, set it to NaN so we know we need to set it to the
-                //  font-specific offset once we're done
                 target[sourceKey].offset = NaN;
-                targetSpecified[sourceKey].offset = true;
               }
+
+              // apply all non-undefined values to the target (considering `undefined` values the
+              //  equivalent of the absence of the key)
+              Object.entries(underStrikeSource).forEach(([k, v]) => {
+                if (v !== undefined) {
+                  (target[sourceKey] as Record<string, unknown>)[k] = v;
+                }
+              });
             }
             // else, `sourceValue` is not boolean and not object: ignore
           } else {

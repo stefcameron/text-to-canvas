@@ -74,6 +74,9 @@ export interface TextFormat {
   /**
    * Specifies the underline text style. True will underline with all defaults. Use the
    *  object form for customization.
+   *
+   * On a `Word`, properties left out of the object form come from the base text format if its
+   *  underline is enabled. Otherwise, they get their own defaults.
    */
   underline?:
     | boolean
@@ -104,6 +107,9 @@ export interface TextFormat {
   /**
    * Specifies the strikethrough text style. True will strikethrough with all defaults. Use the
    *  object form for customization.
+   *
+   * On a `Word`, properties left out of the object form come from the base text format if its
+   *  strikethrough is enabled. Otherwise, they get their own defaults.
    */
   strikethrough?:
     | boolean
