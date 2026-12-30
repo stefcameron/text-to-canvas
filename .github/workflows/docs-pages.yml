@@ -28,10 +28,12 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-      - name: Setup Node ${{ matrix.node }}
+      - name: Setup Node
         uses: actions/setup-node@v4
         with:
-          node-version: latest
+          # Latest stable Node: '*' is a semver range, so it matches the newest release but
+          #  skips prereleases, whereas 'latest' can resolve to an alpha. Don't pin a version.
+          node-version: '*'
           check-latest: true
           cache: npm
       - name: Setup Pages
