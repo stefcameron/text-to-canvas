@@ -511,8 +511,6 @@ export const splitWords = ({
 
   //// main
 
-  ctx.save();
-
   // start by trimming the `words` to remove any whitespace at either end, then split the `words`
   //  into an initial set of lines dictated by explicit hard breaks, if any (if none, we'll have
   //  one super long line)
@@ -539,6 +537,8 @@ export const splitWords = ({
     };
   }
 
+  // NOTE: save only once we're past the early return above, which doesn't restore
+  ctx.save();
   ctx.font = getTextStyle(baseTextFormat);
 
   const hairWidth = justify

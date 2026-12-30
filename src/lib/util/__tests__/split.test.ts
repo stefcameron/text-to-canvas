@@ -51,4 +51,29 @@ describe('splitWords', () => {
       expect(ctx.textBaseline).toBe('alphabetic');
     });
   });
+
+  describe('context state', () => {
+    it.each([
+      ['zero width', { width: 0 }],
+      ['zero height', { height: 0 }],
+      ['zero font size', { format: { fontSize: 0 } }],
+      ['no words', { words: [] }],
+      ['only whitespace', { words: [{ text: ' ' }] }],
+      ['wrapped and justified text', { width: 40, justify: true }],
+    ])('should be restored given %s', (_, props) => {
+      const { ctx, getSaveDepth } = createMockContext();
+      const { font } = ctx;
+      splitWords({
+        ctx,
+        words: [{ text: 'a' }, { text: 'b' }, { text: 'c' }, { text: 'd' }],
+        x: 0,
+        y: 0,
+        width: 500,
+        height: 100,
+        ...props,
+      });
+      expect(getSaveDepth()).toBe(0);
+      expect(ctx.font).toBe(font);
+    });
+  });
 });
