@@ -4,6 +4,14 @@ All notable changes to this project will be documented in this file.
 
 The format is inspired from [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## UNRELEASED
+
+### Changed
+
+- Fixed bundlers that set the `browser` condition, such as Vite and Webpack, getting the UMD bundle instead of the documented ESM (`import`) or CJS (`require()`) one.
+  - 🔺 A default import (`import textToCanvas from 'text-to-canvas'`) was never supported, but happened to work with the UMD bundle in these bundlers. It no longer does: use named imports, or `import * as textToCanvas`.
+- Fixed `<script src="//unpkg.com/text-to-canvas">` loading the CJS bundle, which fails in a browser, instead of the UMD one.
+
 ## v4.0.0
 
 - __Breaking:__ Support for [line breaks](./README.md#line-breaks). Breaking because of Words containing characters and one or more line breaks being treated as a single line break (any additional characters ignored).

@@ -81,6 +81,8 @@ Two bundles are provided for this type of target:
 
 Used implicitly when using the library in a larger app bundled with a bundler like Webpack, Rollup, or Vite.
 
+> 💬 All exports are named. There is no default export.
+
 Declare a Canvas in your DOM (directly, via JSX, or other):
 
 ```html

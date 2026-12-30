@@ -88,12 +88,12 @@ All of them are built from `src/lib/index.ts`. The `exports` map in `package.jso
 | Output in `dist/` | Used for |
 | --- | --- |
 | `text-to-canvas.mjs`, `.cjs` | Node, `import` and `require` |
-| `text-to-canvas.umd.min.js` | The `browser` condition; exposes `window.textToCanvas` |
-| `text-to-canvas.esm.min.js` | `import`, without the `node` or `browser` condition |
-| `text-to-canvas.min.js` | `require` (CJS), without those conditions; also `main` |
+| `text-to-canvas.esm.min.js` | Bundlers, `import` |
+| `text-to-canvas.min.js` | Bundlers, `require` (CJS); also `main` |
+| `text-to-canvas.umd.min.js` | A plain `<script>`, as `window.textToCanvas`; served by unpkg through the `unpkg` field |
 | `types/` | Typings, emitted by `tsc` |
 
-The order of the conditions matters. For example, Vite sets `browser` for client code, so it picks the UMD bundle over the ESM one.
+The order of the conditions matters: the first match wins. Bundlers set `browser` along with `import` or `require`, so `browser` (UMD) must stay last, or they get UMD instead of ESM or CJS. If you change the map, test it by installing an `npm pack` tarball in a separate project.
 
 ## Testing
 
