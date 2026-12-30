@@ -12,6 +12,7 @@ The format is inspired from [Keep a Changelog](https://keepachangelog.com/en/1.0
   - 🔺 A default import (`import textToCanvas from 'text-to-canvas'`) no longer works in these bundlers. This isn't considered a breaking change: the published API never had, documented, or intended a default export, and the import only worked because of this bug. Use named imports, or `import * as textToCanvas`.
 - Fixed `<script src="//unpkg.com/text-to-canvas">` loading the CJS bundle, which fails in a browser, instead of the UMD one.
 - Fixed `underline` and `strikethrough` not being drawn when specified on a `Word` as an object without a `thickness` (e.g. `underline: { offset: 1 }`) while disabled in the base format. Text formatted this way now gets the line it was missing.
+- Fixed the first word measured after loading the library getting different font metrics from all others, which misplaced its underline, or its strikethrough with `vAlign: 'bottom'`, until the text was drawn again.
 
 ## v4.0.0
 
