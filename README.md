@@ -163,9 +163,9 @@ import { drawText } from 'text-to-canvas'; // MJS
 const { drawText } = require('text-to-canvas'); // CJS
 ```
 
-See Node demo in [./src/demo/node-demo.ts](https://github.com/stefcameron/text-to-canvas/blob/master/src/demos/node-demo.mts) for an example.
+See Node demo in [./src/demos/node-demo.mts](https://github.com/stefcameron/text-to-canvas/blob/master/src/demos/node-demo.mts) for an example.
 
-You can run this demo locally with `npm run node:demo`
+You can run this demo locally with `npm run demo:node`
 
 # API
 
