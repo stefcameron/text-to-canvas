@@ -76,7 +76,8 @@ export interface TextFormat {
    *  object form for customization.
    *
    * On a `Word`, properties left out of the object form come from the base text format if its
-   *  underline is enabled. Otherwise, they get their own defaults.
+   *  underline is `true` or an object (even one with a `thickness` of `0`). Otherwise, they
+   *  get the defaults described below.
    */
   underline?:
     | boolean
@@ -109,7 +110,8 @@ export interface TextFormat {
    *  object form for customization.
    *
    * On a `Word`, properties left out of the object form come from the base text format if its
-   *  strikethrough is enabled. Otherwise, they get their own defaults.
+   *  strikethrough is `true` or an object (even one with a `thickness` of `0`). Otherwise, they
+   *  get the defaults described below.
    */
   strikethrough?:
     | boolean

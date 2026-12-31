@@ -8,6 +8,29 @@ export const DEFAULT_STROKE_WIDTH = 0;
 export const DEFAULT_STROKE_JOIN = 'round';
 
 /**
+ * @private
+ * Underline and strikethrough objects, in formats we've generated, for styles that are disabled
+ *  because nothing ever specified them (or only as `false`). Without this, they'd look the same
+ *  as ones explicitly customized with `thickness: 0` once used as the base for another format.
+ */
+const _unspecifiedStyles = new WeakSet<object>();
+
+/**
+ * @private
+ * Determines if an underline or strikethrough is one we generated for a style that was never
+ *  specified, and that hasn't been customized since.
+ * @param style
+ * @returns True if so; false otherwise.
+ */
+const _isUnspecifiedStyle = (style: unknown) => {
+  if (!style || typeof style !== 'object' || !_unspecifiedStyles.has(style)) {
+    return false;
+  }
+  const { color, thickness, offset } = style as RequiredTextFormat['underline'];
+  return color === DEFAULT_FONT_COLOR && thickness === 0 && offset === 0;
+};
+
+/**
  * Shallow-merges `TextFormat` sources into `target` while ignoring source properties that are
  *  `undefined`, but deep-merges the `underline` and `strikethrough` properties if they are objects
  *  on both.
@@ -40,22 +63,44 @@ const _formatMerge = (
     },
   };
 
+  const targetSpecified = {
+    underline: {
+      color: false,
+      offset: false,
+      thickness: false,
+    },
+    strikethrough: {
+      color: false,
+      offset: false,
+      thickness: false,
+    },
+  };
+
   sources.forEach((source) => {
     if (source && typeof source === 'object' && !Array.isArray(source)) {
       Object.entries(source).forEach(([sourceKey, sourceValue]) => {
         if (sourceValue !== undefined) {
           // deep-merge underline and strikethrough objects
           if (sourceKey === 'underline' || sourceKey === 'strikethrough') {
-            if (typeof sourceValue === 'boolean') {
-              if (sourceValue) {
+            if (
+              typeof sourceValue === 'boolean' ||
+              _isUnspecifiedStyle(sourceValue)
+            ) {
+              if (sourceValue === true) {
                 // NOTE: using empty string as TBD once we know font color
                 target[sourceKey].color = '';
                 // NOTE: using NaN as TBD once we know font size/family
                 target[sourceKey].thickness = NaN;
                 target[sourceKey].offset = NaN;
+
+                targetSpecified[sourceKey].color = true;
+                targetSpecified[sourceKey].thickness = true;
+                targetSpecified[sourceKey].offset = true;
               } else {
-                // explicitly set thickness to 0 since the style is disabled
+                // set thickness to 0 since the style is disabled, but leave it as unspecified so
+                //  that a later source can still enable the style with an object
                 target[sourceKey].thickness = 0;
+                targetSpecified[sourceKey].thickness = false;
               }
             } else if (
               sourceValue &&
@@ -66,22 +111,51 @@ const _formatMerge = (
                 RequiredTextFormat[typeof sourceKey]
               >;
 
-              // an object enables the style, so if it's disabled so far (the initial state, or
-              //  because of an earlier source), start with all defaults as TBD, same as `true`;
-              //  otherwise, keep what earlier sources specified
-              if (target[sourceKey].thickness <= 0) {
-                target[sourceKey].color = '';
-                target[sourceKey].thickness = NaN;
-                target[sourceKey].offset = NaN;
-              }
+              // get a list of keys that don't have `undefined` values (considering `undefined`
+              //  values the equivalent of the absence of the key)
+              const underStrikeSourceKeys = (
+                Object.keys(
+                  underStrikeSource
+                ) as (keyof RequiredTextFormat['underline'])[]
+              ).filter((k) => underStrikeSource[k] !== undefined);
 
-              // apply all non-undefined values to the target (considering `undefined` values the
-              //  equivalent of the absence of the key)
-              Object.entries(underStrikeSource).forEach(([k, v]) => {
-                if (v !== undefined) {
-                  (target[sourceKey] as Record<string, unknown>)[k] = v;
-                }
+              // apply all non-undefined values to the target
+              underStrikeSourceKeys.forEach((k) => {
+                (target[sourceKey] as Record<string, unknown>)[k] =
+                  underStrikeSource[k];
+                targetSpecified[sourceKey][k] = true;
               });
+
+              if (
+                !underStrikeSourceKeys.includes('color') &&
+                !targetSpecified[sourceKey].color
+              ) {
+                // since source specified an object (which enables underline) but did not
+                //  specify a color, set it to empty string so we know we need to set it to the
+                //  general font color once we're done
+                target[sourceKey].color = '';
+                targetSpecified[sourceKey].color = true;
+              }
+              if (
+                !underStrikeSourceKeys.includes('thickness') &&
+                !targetSpecified[sourceKey].thickness
+              ) {
+                // since source specified an object (which enables underline) but did not
+                //  specify a thickness, set it to NaN so we know we need to set it to the
+                //  relative thickness once we're done
+                target[sourceKey].thickness = NaN;
+                targetSpecified[sourceKey].thickness = true;
+              }
+              if (
+                !underStrikeSourceKeys.includes('offset') &&
+                !targetSpecified[sourceKey].offset
+              ) {
+                // since source specified an object (which enables underline) but did not
+                //  specify a offset, set it to NaN so we know we need to set it to the
+                //  font-specific offset once we're done
+                target[sourceKey].offset = NaN;
+                targetSpecified[sourceKey].offset = true;
+              }
             }
             // else, `sourceValue` is not boolean and not object: ignore
           } else {
@@ -89,6 +163,12 @@ const _formatMerge = (
           }
         }
       });
+    }
+  });
+
+  (['underline', 'strikethrough'] as const).forEach((key) => {
+    if (!Object.values(targetSpecified[key]).includes(true)) {
+      _unspecifiedStyles.add(target[key]);
     }
   });
 

@@ -251,8 +251,12 @@ describe('getTextFormat', () => {
         ['not specified', getTextFormat({ fontSize: 48, fontColor: 'red' })],
         ['false', { fontSize: 48, fontColor: 'red', [prop]: false }],
         [
-          'zero thickness',
-          { fontSize: 48, fontColor: 'red', [prop]: { thickness: 0 } },
+          'resolved from false',
+          getTextFormat({ fontSize: 48, fontColor: 'red', [prop]: false }),
+        ],
+        [
+          'resolved twice',
+          getTextFormat(getTextFormat({ fontSize: 48, fontColor: 'red' })),
         ],
       ] as const;
 
@@ -269,6 +273,40 @@ describe('getTextFormat', () => {
           ).toEqual({ color: 'blue', thickness: 2, offset: 0 });
         }
       );
+
+      it('should inherit customizations from a base with zero thickness', () => {
+        const base = { [prop]: { color: 'green', thickness: 0, offset: 3 } };
+        [base, getTextFormat(base)].forEach((b) => {
+          expect(getTextFormat({ [prop]: { thickness: 2 } }, b)[prop]).toEqual({
+            color: 'green',
+            thickness: 2,
+            offset: 3,
+          });
+          expect(getTextFormat({ [prop]: { offset: 1 } }, b)[prop]).toEqual({
+            color: 'green',
+            thickness: 0,
+            offset: 1,
+          });
+        });
+      });
+
+      it('should respect changes made to a generated format used as base', () => {
+        const base = getTextFormat({});
+        base[prop].thickness = 5;
+        expect(getTextFormat({}, base)[prop].thickness).toBe(5);
+        expect(getTextFormat({ [prop]: { offset: 1 } }, base)[prop]).toEqual({
+          color: 'black',
+          thickness: 5,
+          offset: 1,
+        });
+      });
+
+      it('should use the font color and offset given only a thickness when base is not specified', () => {
+        const base = getTextFormat({ fontFamily: 'Roboto', fontColor: 'red' });
+        expect(
+          getTextFormat({ fontSize: 24, [prop]: { thickness: 2 } }, base)[prop]
+        ).toEqual({ color: 'red', thickness: 2, offset: -2 });
+      });
 
       it('should inherit unspecified properties when base is enabled', () => {
         const base = getTextFormat({
