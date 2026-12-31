@@ -28,8 +28,6 @@ text-to-canvas is a TypeScript library, with no runtime dependencies, that rende
 
 The typings are generated from the source, so there are no separate ones to maintain. Everything exported from `index.ts` or `model.ts` is public, because `index.ts` re-exports all of `model.ts`.
 
-CONTRIBUTING.md's testing section is out of date: there are now unit tests, and the Node demo command is `npm run demo:node`.
-
 ## Commands
 
 Requires Node >= 22 and npm >= 10.
