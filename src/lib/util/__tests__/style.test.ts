@@ -305,6 +305,27 @@ describe('getTextFormat', () => {
         });
       });
 
+      it.each([0, -1])(
+        'should never inherit a thickness of %d, even from a format built on others',
+        (off) => {
+          const base = getTextFormat({
+            fontSize: 24,
+            [prop]: { thickness: off },
+          });
+          const second = getTextFormat({ [prop]: true }, base);
+          const third = getTextFormat({ [prop]: { thickness: off } }, second);
+          const fourth = getTextFormat({ [prop]: { offset: 4 } }, third);
+          expect(base[prop].thickness).toBeLessThanOrEqual(0);
+          expect(second[prop].thickness).toBe(1);
+          expect(third[prop].thickness).toBeLessThanOrEqual(0);
+          expect(fourth[prop]).toEqual({
+            color: 'black',
+            thickness: 1,
+            offset: 4,
+          });
+        }
+      );
+
       it('should respect changes made to a generated format used as base', () => {
         const base = getTextFormat({});
         base[prop].thickness = 5;
