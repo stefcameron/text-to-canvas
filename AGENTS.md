@@ -95,9 +95,9 @@ The order of the conditions matters: the first match wins. Bundlers set `browser
 
 ## Testing
 
-Automated tests cover very little. Unit tests run in Node with no DOM or canvas, and only cover `getTextFormat()`. CI also runs the Node demo, but nothing inspects the image, and the demo exits successfully even if `drawText()` throws. Nothing tests the built bundles either: the tests and both demos use the source directly.
+Automated tests cover very little. Unit tests run in Node with no DOM or canvas, and only cover `getTextFormat()` and parts of `splitWords()`: its font metrics, and that it restores the context's state. CI also runs the Node demo, but nothing inspects the image, and the demo exits successfully even if `drawText()` throws. Nothing tests the built bundles either: the tests and both demos use the source directly.
 
-Add unit tests for any logic that you change. Layout can be tested without a real canvas by passing `splitWords()` a stub context with `save()`, `restore()`, `font`, `textBaseline`, and a `measureText()` that returns `width`, `fontBoundingBoxAscent`, and `fontBoundingBoxDescent`.
+Add unit tests for any logic that you change. To test layout without a real canvas, pass `splitWords()` the mock context from `createMockContext()` in `src/lib/util/__tests__/mockContext.ts`. Its `getSaveDepth()` reveals an unmatched `save()`.
 
 ### Visual check
 
