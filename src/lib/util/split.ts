@@ -34,7 +34,7 @@ const SPACE = ' ';
  * @see https://developer.mozilla.org/en-US/docs/Web/API/TextMetrics
  * @see https://www.npmjs.com/package/canvas
  */
-let fontBoundingBoxSupported: boolean;
+let fontBoundingBoxSupported: boolean | undefined;
 
 /**
  * @private
@@ -401,6 +401,13 @@ const _measureWord = ({
     ctx.font = getTextStyle(format); // `fontColor` is ignored as it has no effect on metrics
   }
 
+  if (fontBoundingBoxSupported === undefined) {
+    // determine this BEFORE measuring because the fallback changes the baseline, which all
+    //  vertical metrics are relative to
+    fontBoundingBoxSupported =
+      typeof ctx.measureText(word.text).fontBoundingBoxAscent === 'number';
+  }
+
   if (!fontBoundingBoxSupported) {
     // use fallback which comes close enough and still gives us properly-aligned text, albeit
     //  lines are a couple pixels tighter together
@@ -415,10 +422,7 @@ const _measureWord = ({
   //  effect via `strokeText()`; the stroke will bleed out of the measured box
   const metrics = ctx.measureText(word.text);
 
-  if (typeof metrics.fontBoundingBoxAscent === 'number') {
-    fontBoundingBoxSupported = true;
-  } else {
-    fontBoundingBoxSupported = false;
+  if (!fontBoundingBoxSupported) {
     // @ts-expect-error -- property doesn't exist; we need to polyfill it
     metrics.fontBoundingBoxAscent = metrics.actualBoundingBoxAscent;
     // @ts-expect-error -- property doesn't exist; we need to polyfill it
@@ -507,8 +511,6 @@ export const splitWords = ({
 
   //// main
 
-  ctx.save();
-
   // start by trimming the `words` to remove any whitespace at either end, then split the `words`
   //  into an initial set of lines dictated by explicit hard breaks, if any (if none, we'll have
   //  one super long line)
@@ -535,6 +537,8 @@ export const splitWords = ({
     };
   }
 
+  // NOTE: save only once we're past the early return above, which doesn't restore
+  ctx.save();
   ctx.font = getTextStyle(baseTextFormat);
 
   const hairWidth = justify

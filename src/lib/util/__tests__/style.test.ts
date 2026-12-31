@@ -243,4 +243,132 @@ describe('getTextFormat', () => {
       expect(result.strikethrough.thickness).toBe(4);
     });
   });
+
+  describe.each(['underline', 'strikethrough'] as const)(
+    'overriding %s from a base format',
+    (prop) => {
+      const disabledBases = [
+        ['not specified', getTextFormat({ fontSize: 48, fontColor: 'red' })],
+        ['false', { fontSize: 48, fontColor: 'red', [prop]: false }],
+        [
+          'resolved from false',
+          getTextFormat({ fontSize: 48, fontColor: 'red', [prop]: false }),
+        ],
+        [
+          'resolved twice',
+          getTextFormat(getTextFormat({ fontSize: 48, fontColor: 'red' })),
+        ],
+      ] as const;
+
+      it.each(disabledBases)(
+        'should enable it with defaults given an object when base is %s',
+        (_, base) => {
+          expect(getTextFormat({ [prop]: { offset: 1 } }, base)[prop]).toEqual({
+            color: 'red',
+            thickness: 2,
+            offset: 1,
+          });
+          expect(
+            getTextFormat({ [prop]: { color: 'blue' } }, base)[prop]
+          ).toEqual({ color: 'blue', thickness: 2, offset: 0 });
+        }
+      );
+
+      it('should inherit customizations from a base with zero thickness', () => {
+        const base = { [prop]: { color: 'green', thickness: 0, offset: 3 } };
+        [base, getTextFormat(base)].forEach((b) => {
+          expect(getTextFormat({ [prop]: { thickness: 2 } }, b)[prop]).toEqual({
+            color: 'green',
+            thickness: 2,
+            offset: 3,
+          });
+          // zero only means "disabled", so it's not inherited
+          expect(
+            getTextFormat({ fontSize: 48, [prop]: { offset: 1 } }, b)[prop]
+          ).toEqual({ color: 'green', thickness: 2, offset: 1 });
+        });
+      });
+
+      it.each([
+        ['not specified', {}],
+        ['false', { [prop]: false }],
+        ['zero thickness', { [prop]: { thickness: 0 } }],
+        ['negative thickness', { [prop]: { thickness: -1 } }],
+      ])('should treat an empty object like true when base is %s', (_, b) => {
+        [b, getTextFormat(b)].forEach((base) => {
+          const format = { fontSize: 48, fontFamily: 'Roboto' };
+          const result = getTextFormat({ ...format, [prop]: {} }, base)[prop];
+          expect(result).toEqual({ color: 'black', thickness: 2, offset: -4 });
+          expect(result).toEqual(
+            getTextFormat({ ...format, [prop]: true }, base)[prop]
+          );
+        });
+      });
+
+      it.each([0, -1])(
+        'should never inherit a thickness of %d, even from a format built on others',
+        (off) => {
+          const base = getTextFormat({
+            fontSize: 24,
+            [prop]: { thickness: off },
+          });
+          const second = getTextFormat({ [prop]: true }, base);
+          const third = getTextFormat({ [prop]: { thickness: off } }, second);
+          const fourth = getTextFormat({ [prop]: { offset: 4 } }, third);
+          expect(base[prop].thickness).toBeLessThanOrEqual(0);
+          expect(second[prop].thickness).toBe(1);
+          expect(third[prop].thickness).toBeLessThanOrEqual(0);
+          expect(fourth[prop]).toEqual({
+            color: 'black',
+            thickness: 1,
+            offset: 4,
+          });
+        }
+      );
+
+      it('should respect changes made to a generated format used as base', () => {
+        const base = getTextFormat({});
+        base[prop].thickness = 5;
+        expect(getTextFormat({}, base)[prop].thickness).toBe(5);
+        expect(getTextFormat({ [prop]: { offset: 1 } }, base)[prop]).toEqual({
+          color: 'black',
+          thickness: 5,
+          offset: 1,
+        });
+      });
+
+      it('should use the font color and offset given only a thickness when base is not specified', () => {
+        const base = getTextFormat({ fontFamily: 'Roboto', fontColor: 'red' });
+        expect(
+          getTextFormat({ fontSize: 24, [prop]: { thickness: 2 } }, base)[prop]
+        ).toEqual({ color: 'red', thickness: 2, offset: -2 });
+      });
+
+      it('should inherit unspecified properties when base is enabled', () => {
+        const base = getTextFormat({
+          [prop]: { color: 'green', thickness: 5, offset: 3 },
+        });
+        expect(getTextFormat({ [prop]: { offset: 1 } }, base)[prop]).toEqual({
+          color: 'green',
+          thickness: 5,
+          offset: 1,
+        });
+      });
+
+      it('should remain disabled when explicitly turned off', () => {
+        const enabled = getTextFormat({ [prop]: true });
+        const disabled = getTextFormat({});
+        [enabled, disabled].forEach((base) => {
+          expect(getTextFormat({ [prop]: false }, base)[prop].thickness).toBe(
+            0
+          );
+          expect(
+            getTextFormat({ [prop]: { color: 'red', thickness: 0 } }, base)[
+              prop
+            ].thickness
+          ).toBe(0);
+        });
+      });
+    }
+  );
 });
