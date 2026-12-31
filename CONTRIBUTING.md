@@ -27,7 +27,7 @@ The following package scripts will get you started:
 *   `lint`: Checks the code for lint (syntax, style, types)
 *   `lint:code`: Check the code for syntax lint (i.e. `eslint`)
 *   `lint:types`: Check the types (i.e. `tsc`)
-*   `start`: Runs the docs app locally on [localhost:5173](http://localhost:5173/)
+*   `start`: Runs the docs app locally on [localhost:5173/text-to-canvas](http://localhost:5173/text-to-canvas/)
 *   `test`: Runs all unit tests, linting, and library build
 *   `test:unit`: Runs unit tests only
 
@@ -35,9 +35,12 @@ See `/package.json` scripts for other commands.
 
 ## Testing
 
-At the moment, the Docs app (`npm start`) and the Node demo (`npm demo:node` or `npm run test:unit`) (although `text-to-canvas` does not formally support Node nor the `node-canvas` library used in the demo) are the only "tests".
+Run `npm test`, and add or update unit tests (in `__tests__` directories under `/src/lib`) for any logic you change.
 
-Run `npm test`, the Docs app, and the Node demo and manually verify your changes as best as you can.
+Unit tests only cover part of the library, and none of them check what text looks like once rendered. If your change could affect rendering, also verify it manually as best as you can with:
+
+*   The Docs app (`npm start`)
+*   The Node demo (`npm run demo:node`), although `text-to-canvas` does not formally support Node nor the `node-canvas` library used in the demo
 
 ## Pull requests
 
