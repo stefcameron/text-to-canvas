@@ -282,11 +282,26 @@ describe('getTextFormat', () => {
             thickness: 2,
             offset: 3,
           });
-          expect(getTextFormat({ [prop]: { offset: 1 } }, b)[prop]).toEqual({
-            color: 'green',
-            thickness: 0,
-            offset: 1,
-          });
+          // zero only means "disabled", so it's not inherited
+          expect(
+            getTextFormat({ fontSize: 48, [prop]: { offset: 1 } }, b)[prop]
+          ).toEqual({ color: 'green', thickness: 2, offset: 1 });
+        });
+      });
+
+      it.each([
+        ['not specified', {}],
+        ['false', { [prop]: false }],
+        ['zero thickness', { [prop]: { thickness: 0 } }],
+        ['negative thickness', { [prop]: { thickness: -1 } }],
+      ])('should treat an empty object like true when base is %s', (_, b) => {
+        [b, getTextFormat(b)].forEach((base) => {
+          const format = { fontSize: 48, fontFamily: 'Roboto' };
+          const result = getTextFormat({ ...format, [prop]: {} }, base)[prop];
+          expect(result).toEqual({ color: 'black', thickness: 2, offset: -4 });
+          expect(result).toEqual(
+            getTextFormat({ ...format, [prop]: true }, base)[prop]
+          );
         });
       });
 

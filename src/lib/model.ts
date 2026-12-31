@@ -75,9 +75,10 @@ export interface TextFormat {
    * Specifies the underline text style. True will underline with all defaults. Use the
    *  object form for customization.
    *
-   * On a `Word`, properties left out of the object form come from the base text format if its
-   *  underline is `true` or an object (even one with a `thickness` of `0`). Otherwise, they
-   *  get the defaults described below.
+   * On a `Word`, `true` or an object (even an empty one) enables it, and `false` or an object
+   *  with a `thickness` of `0` disables it, regardless of the base text format. Properties left
+   *  out of the object come from the base text format if its underline is enabled or customized,
+   *  except for a `thickness` of `0`. Otherwise, they get the defaults described below.
    */
   underline?:
     | boolean
@@ -109,9 +110,10 @@ export interface TextFormat {
    * Specifies the strikethrough text style. True will strikethrough with all defaults. Use the
    *  object form for customization.
    *
-   * On a `Word`, properties left out of the object form come from the base text format if its
-   *  strikethrough is `true` or an object (even one with a `thickness` of `0`). Otherwise, they
-   *  get the defaults described below.
+   * On a `Word`, `true` or an object (even an empty one) enables it, and `false` or an object
+   *  with a `thickness` of `0` disables it, regardless of the base text format. Properties left
+   *  out of the object come from the base text format if its strikethrough is enabled or customized,
+   *  except for a `thickness` of `0`. Otherwise, they get the defaults described below.
    */
   strikethrough?:
     | boolean

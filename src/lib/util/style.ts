@@ -9,25 +9,36 @@ export const DEFAULT_STROKE_JOIN = 'round';
 
 /**
  * @private
- * Underline and strikethrough objects, in formats we've generated, for styles that are disabled
- *  because nothing ever specified them (or only as `false`). Without this, they'd look the same
- *  as ones explicitly customized with `thickness: 0` once used as the base for another format.
+ * Underline and strikethrough objects, in formats we've generated, for styles that nothing ever
+ *  enabled or customized. Without this, they'd look the same as ones explicitly customized with
+ *  the default color and offset once used as the base for another format.
  */
 const _unspecifiedStyles = new WeakSet<object>();
 
 /**
  * @private
- * Determines if an underline or strikethrough is one we generated for a style that was never
- *  specified, and that hasn't been customized since.
+ * Determines if an underline or strikethrough value only disables the style, without customizing
+ *  it: `false`, an object with nothing but a `thickness <= 0`, or one that we generated for a
+ *  style that was never specified (and that hasn't been changed since).
  * @param style
  * @returns True if so; false otherwise.
  */
-const _isUnspecifiedStyle = (style: unknown) => {
-  if (!style || typeof style !== 'object' || !_unspecifiedStyles.has(style)) {
+const _isOnlyDisabled = (style: unknown) => {
+  if (!style || typeof style !== 'object') {
+    return style === false;
+  }
+  const { color, thickness, offset } = style as Partial<
+    RequiredTextFormat['underline']
+  >;
+  if (thickness === undefined || thickness > 0) {
     return false;
   }
-  const { color, thickness, offset } = style as RequiredTextFormat['underline'];
-  return color === DEFAULT_FONT_COLOR && thickness === 0 && offset === 0;
+  return (
+    (color === undefined && offset === undefined) ||
+    (_unspecifiedStyles.has(style) &&
+      color === DEFAULT_FONT_COLOR &&
+      offset === 0)
+  );
 };
 
 /**
@@ -84,7 +95,7 @@ const _formatMerge = (
           if (sourceKey === 'underline' || sourceKey === 'strikethrough') {
             if (
               typeof sourceValue === 'boolean' ||
-              _isUnspecifiedStyle(sourceValue)
+              _isOnlyDisabled(sourceValue)
             ) {
               if (sourceValue === true) {
                 // NOTE: using empty string as TBD once we know font color
@@ -138,11 +149,14 @@ const _formatMerge = (
               }
               if (
                 !underStrikeSourceKeys.includes('thickness') &&
-                !targetSpecified[sourceKey].thickness
+                (!targetSpecified[sourceKey].thickness ||
+                  target[sourceKey].thickness <= 0)
               ) {
                 // since source specified an object (which enables underline) but did not
                 //  specify a thickness, set it to NaN so we know we need to set it to the
                 //  relative thickness once we're done
+                // NOTE: a thickness <= 0 from an earlier source only means that the style was
+                //  disabled there; it's not a customization to inherit
                 target[sourceKey].thickness = NaN;
                 targetSpecified[sourceKey].thickness = true;
               }
